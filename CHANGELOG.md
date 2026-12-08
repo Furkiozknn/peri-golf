@@ -1,5 +1,23 @@
 # Değişiklik günlüğü
 
+## v2.1.1 · Aralık 2026 (kararlılık düzeltmeleri; oyun içi sürüm etiketi v2.1 olarak kalır)
+
+Düzeltme
+- Kayıt koruması: `?auto` botu artık kayıt yazmaz/silmez; `?nosave` ile 12. delik bitince mevcut devam kaydı silinmiyor.
+- İlk vuruştan sonra ekranda asılı kalan "Bırak ve vur" ipucu kayboluyor ve sonraki deliklerde yeniden çıkmıyor.
+- Aktif vuruş hapı, delik rozeti ve skor kartı aktif satırı için tanımsız renk değişkeni tanımlandı (vurgu arka planı artık görünür); HUD açılış animasyonunun eksik tanımı eklendi (hareket azaltma tercihine saygılı).
+- Güç çubuğundaki "GÜÇ" yazısı artık dile göre ("POWER" İngilizce).
+- Ses düğmesi hem müziği hem efektleri değiştirdiği için bildirimi "Ses açık/kapalı" oldu.
+- Sekme arka plana geçince ses tamamen askıya alınır (rüzgâr dahil), dönünce sürer.
+- 3. deliğin tünel görevi, tüneli atlayan gizli kestirmeyle artık yıldız vermiyor.
+- Erişilebilirlik panelindeki "Sekme değişince duraklat" seçeneği oyunu gerçekten duraklatıyor.
+- `P` tuşu artık açık Ayarlar/Skor Kartı/Başarımlar pencerelerini kapatmıyor (yalnızca duraklatır; kapatmak için Esc).
+- Telefon yatayda üst çubuk düğmeleri 36 px yerine 40 px.
+- Portal (CrazyGames/Poki) sürümlerinde "Başka oyun" düğmesi gizlenir.
+- Kayıtlı tek vuruş verisi ve hata ayıklama GPU adı HTML'e kaçışlanarak yazılır; hayalet çizgi materyali delik değişince serbest bırakılır.
+
+Dokunulmayanlar: fizik, bulmaca/puan dengesi, kayıt anahtarları ve biçimi.
+
 ## v2.1 · Kasım 2026
 
 Yeni

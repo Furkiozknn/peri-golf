@@ -42,6 +42,7 @@
   --terra-bright: #DE6B3D;
   --terra-dark: #8C3314;
   --terra-glow: rgba(194, 86, 44, 0.28);
+  --terra-soft: rgba(194, 86, 44, 0.14);
 
   /* Regional Accents: Turquoise Glaze & Pigeon Valley Sage */
   --turq: #247B93;
@@ -167,6 +168,9 @@ svg { display: block; }
   pointer-events: none;
   z-index: 20;
 }
+
+@keyframes hudSlideDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hud-telemetry, .topbar .acts { animation: none; } }
 
 /* Left telemetry capsule */
 .hud-telemetry {
@@ -393,7 +397,7 @@ svg { display: block; }
   pointer-events: none;
 }
 .power::after {
-  content: 'GÜÇ';
+  content: attr(data-lbl);
   position: absolute;
   top: 4px;
   left: 0;
@@ -1131,7 +1135,7 @@ table.card .ace { color: var(--gold); font-weight: 800; }
   .stat-pill { padding: 2px 6px; font-size: 11px; }
   .stat-pill b { font-size: 13px; }
   .topbar .acts { padding: 2px 3px; border-width: 2px; }
-  .ibtn { width: 36px; height: 36px; border-radius: 10px; }
+  .ibtn { width: 40px; height: 40px; border-radius: 10px; }
   .ibtn svg { width: 18px; height: 18px; }
   .intro {
     top: calc(46px + var(--sa-t));
@@ -2606,7 +2610,7 @@ const I18N = {
     grape: 'Gizli üzüm bulundu!', locked: 'Kilitli', loading: 'Yükleniyor…', loadFail: 'Three.js yüklenemedi; internet bağlantısını kontrol et.', glFail: 'WebGL kullanılamıyor: donanım hızlandırmayı aç ya da başka bir tarayıcı dene.',
     ace: 'Hole-in-One! (Tek Vuruş)', eagle: 'Eagle!', birdie: 'Birdie!', parR: 'Par', bogey: 'Bogey', dbogey: 'Çift Bogey', over: '+{n}',
     star_under: 'Par Altı Başarı', star_grape: 'Gizli Kapadokya Üzümü', newRecord: '★ Yeni Parkur Rekoru! ★', musicOn: 'Müzik açık', musicOff: 'Müzik kapalı',
-    sfxOn: 'Efektler açık', sfxOff: 'Efektler kapalı', strokesOf: '{s} vuruş · Par {p}', cardSaved: 'Kart kaydedildi', holeBest: 'Delik rekoru!',
+    sfxOn: 'Efektler açık', sfxOff: 'Efektler kapalı', soundOn: 'Ses açık', soundOff: 'Ses kapalı', powerLbl: 'GÜÇ', strokesOf: '{s} vuruş · Par {p}', cardSaved: 'Kart kaydedildi', holeBest: 'Delik rekoru!',
     cupName: 'Delik', result: 'Sonuç', trickLbl: 'Özel Görev', ghostLbl: 'Hayalet çizgi: en iyi vuruşun',
     scFound: 'Gizli kestirme bulundu: {k}!', scUsed: 'Kestirme: {k}', scCount: 'Gizli kestirmeler: {n}/{m}', scTaken: 'kestirme',
     scKind: { ring: 'Peri Halkası', tunnel: 'Gizli Tünel', portal: 'Peri Kapısı' },
@@ -2647,7 +2651,7 @@ const I18N = {
     grape: 'Hidden grape found!', locked: 'Locked', loading: 'Loading…', loadFail: 'Three.js could not load; check your connection.', glFail: 'WebGL is unavailable: enable hardware acceleration or try another browser.',
     ace: 'Hole in One!', eagle: 'Eagle!', birdie: 'Birdie!', parR: 'Par', bogey: 'Bogey', dbogey: 'Double Bogey', over: '+{n}',
     star_under: 'Under Par Finish', star_grape: 'Hidden Cappadocia Grape', newRecord: '★ New Course Record! ★', musicOn: 'Music on', musicOff: 'Music off',
-    sfxOn: 'Effects on', sfxOff: 'Effects off', strokesOf: '{s} strokes · Par {p}', cardSaved: 'Card saved', holeBest: 'Hole record!',
+    sfxOn: 'Effects on', sfxOff: 'Effects off', soundOn: 'Sound on', soundOff: 'Sound off', powerLbl: 'POWER', strokesOf: '{s} strokes · Par {p}', cardSaved: 'Card saved', holeBest: 'Hole record!',
     cupName: 'Hole', result: 'Result', trickLbl: 'Special Trick', ghostLbl: 'Ghost line: your best shot',
     scFound: 'Hidden shortcut found: {k}!', scUsed: 'Shortcut: {k}', scCount: 'Shortcuts found: {n}/{m}', scTaken: 'shortcut',
     scKind: { ring: 'Fairy Ring', tunnel: 'Hidden Tunnel', portal: 'Fairy Portal' },
@@ -2688,8 +2692,8 @@ const t = (k, vars) => {
 const KEY = { settings: 'arena.periGolf.settings', save: 'arena.periGolf.save', best: 'arena.periGolf.best' };
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
-  set(k, v) { if (FLAG.nosave) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+  set(k, v) { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  del(k) { if (FLAG.nosave || FLAG.auto) return; try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
 const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(innerWidth, innerHeight) < 700);
 const settings = Object.assign({
@@ -3798,7 +3802,7 @@ function stroke(angle, power) {
   game.strokes++; game.strokeStart = [b.x, b.z]; game.strokeStartZ = b.z;
   game.strokeDist = Math.hypot(b.x - game.course.def.cup[0], b.z - game.course.def.cup[1]);
   shootBall(b, game.course, angle, power);
-  game.aim.active = false; game.aim.kb = false; game.aim.power = 0; game.aim.charging = false; game.hintShown = true;
+  game.aim.active = false; game.aim.kb = false; game.aim.power = 0; game.aim.charging = false; game.hintShown = true; ui.hint('');
   game.pathPts.push([b.x, b.y, b.z]);
   view.onShot && view.onShot(power);
   ui.hud();
@@ -3846,7 +3850,7 @@ function trickDone(def, st) {
     case 'noSand': return !game.sandTouched;
     case 'clean': return game.penalties === 0;
     case 'air': return game.maxAir >= tr.t;
-    case 'tunnel': return def.tunnels && def.tunnels[0] ? st.startZ > (def.tunnels[0].z1 + 0.2) : false;
+    case 'tunnel': return def.tunnels && def.tunnels[0] && !st.warped ? st.startZ > (def.tunnels[0].z1 + 0.2) : false;
   }
   return false;
 }
@@ -3856,7 +3860,7 @@ function trickText(def) {
 }
 function holeSunk() {
   const i = game.holeIndex, def = HOLES[i], b = game.ball;
-  const st = { bounces: b.bounces, dist: game.strokeDist, wheel: b.wheelTouched, startZ: game.strokeStartZ };
+  const st = { bounces: b.bounces, dist: game.strokeDist, wheel: b.wheelTouched, startZ: game.strokeStartZ, warped: b.warped };
   game.lastSinkStats = st;
   game.card[i] = game.strokes;
   const stars = [game.strokes < def.par, game.grapeTaken, trickDone(def, st)];
@@ -3935,7 +3939,7 @@ function update(dt) {
   game.time += dt;
   if (game.phase === 'intro') {
     game.introT += dt;
-    if (game.introT >= game.introDur) { game.phase = 'play'; ui.introCard(false); ui.hint(FLAG.auto ? '' : t('hintAim')); }
+    if (game.introT >= game.introDur) { game.phase = 'play'; ui.introCard(false); ui.hint(FLAG.auto || game.hintShown ? '' : t('hintAim')); }
     else ui.introCard(true);
     return;
   }
@@ -4388,6 +4392,7 @@ function buildHoleScenery(course) {
 }
 function clearHole() {
   if (holeGroup) { const s = holeGroup.userData.sign; if (s) { s.material.map.dispose(); s.material.dispose(); } disposeTree(holeGroup); scene.remove(holeGroup); }
+  if (ghostLine && ghostLine.material) ghostLine.material.dispose();
   holeGroup = null; sceneryGroup = null; holeScenery = null; obstacleMeshes = []; ghostLine = null; waterMesh = null;
 }
 view.onHole = function () {
@@ -4633,7 +4638,7 @@ canvas.addEventListener('wheel', (e) => { cam.dist = clamp(cam.dist + e.deltaY *
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT')) return;
   const k = e.key;
-  if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); ui.escape(); return; }
+  if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); ui.escape(k !== 'Escape'); return; }
   if (k === 'm' || k === 'M') { ui.toggleMusic(); return; }
   if (k === 'x' || k === 'X') { ui.toggleSfx(); return; }
   if (k === 'l' || k === 'L') { ui.setLang(LANG === 'tr' ? 'en' : 'tr'); return; }
@@ -4649,13 +4654,15 @@ window.addEventListener('keyup', (e) => {
   if (e.key === ' ' && game.aim.charging) { game.aim.charging = false; if (game.aim.power > 0.04 && canAim()) stroke(game.aim.angle, game.aim.power); else { game.aim.power = 0; } }
 });
 window.addEventListener('blur', () => { keys.clear(); if (game.aim.charging) { game.aim.charging = false; game.aim.power = 0; } });
-document.addEventListener('visibilitychange', () => { game.hidden = document.hidden; if (document.hidden && audio.ready) audio.update(true); });
+document.addEventListener('visibilitychange', () => { game.hidden = document.hidden; if (document.hidden && audio.ready) audio.update(true);
+  if (audio.ctx) { try { if (document.hidden) { if (audio.ctx.state === 'running') audio.ctx.suspend().catch(() => { }); } else if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => { }); } catch (e) { /* audio unavailable */ } } });
 window.addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); if (FX) FX.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 // ---------------------------------------------------------------------------
 // UI
 // ---------------------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
+const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const starSvg = (on) => `<svg class="${on ? 'on' : ''}" viewBox="0 0 24 24"><use href="#i-star"/></svg>`;
 // v2.1: achievements are derived from data the game already saves (best, found shortcuts, aces, daily streak),
 // so a returning player sees past progress at once. Only the "already announced" list is new (arena.periGolf.ach).
@@ -4692,7 +4699,7 @@ const ui = {
     if (!$('ov-news').hidden) this.showPanel('ov-news', true); if (!$('ov-ach').hidden) this.showPanel('ov-ach', true);
     document.querySelectorAll('#seg-lang button, #seg-lang2 button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
     document.querySelectorAll('#seg-q button').forEach(b => b.classList.toggle('on', b.dataset.q === settings.quality));
-    $('intro-skip').textContent = t('skip');
+    $('intro-skip').textContent = t('skip'); $('power').dataset.lbl = t('powerLbl');
     this.title(); this.hud();
     if (game.phase === 'intro') this.introCard(true);
     if (!$('ov-hole').hidden) this.showHoleResult();
@@ -4749,7 +4756,7 @@ const ui = {
   extras(lineId, galId) {
     $(lineId).textContent = '✦ ' + t('scCount', { n: Object.keys(found).filter(k => SHORTCUTS[k]).length, m: SHORTCUTS.length });
     const ks = Object.keys(aces).map(Number).filter(i => HOLES[i]).sort((a, b) => a - b);
-    $(galId).innerHTML = `<b>${t('aceGallery')}</b>` + (ks.length ? ks.map(i => `<span class="ace-chip" title="${t('holes')[i]}">${t('aceItem', { h: i + 1, d: aces[i].date, s: aces[i].strokes })}${aces[i].count > 1 ? ' ×' + aces[i].count : ''}</span>`).join('') : `<span>${t('aceNone')}</span>`);
+    $(galId).innerHTML = `<b>${t('aceGallery')}</b>` + (ks.length ? ks.map(i => `<span class="ace-chip" title="${t('holes')[i]}">${t('aceItem', { h: i + 1, d: escHtml(aces[i].date), s: escHtml(aces[i].strokes) })}${aces[i].count > 1 ? ' ×' + aces[i].count : ''}</span>`).join('') : `<span>${t('aceNone')}</span>`);
   },
   showSettings(show) {
     if (show) { this.prevOverlay = ['ov-title', 'ov-pause'].find(id => !$(id).hidden) || null; $('ov-title').hidden = true; $('ov-pause').hidden = true;
@@ -4780,7 +4787,8 @@ const ui = {
     if (game.phase === 'title' || game.phase === 'end') return;
     game.paused = p; $('ov-pause').hidden = !p; if (p) $('b-resume').focus({ preventScroll: true }); else canvas.focus({ preventScroll: true });
   },
-  escape() {
+  escape(pauseOnly) {
+    if (pauseOnly && ['ov-news', 'ov-ach', 'ov-settings', 'ov-card'].some(id => !$(id).hidden)) return; // "P" only pauses, it does not close windows
     if (!$('ov-news').hidden) { this.showPanel('ov-news', false); return; }
     if (!$('ov-ach').hidden) { this.showPanel('ov-ach', false); return; }
     if (!$('ov-settings').hidden) { this.showSettings(false); return; }
@@ -4832,6 +4840,7 @@ const ui = {
     const par = playedPar(); $('e-total').textContent = total; $('e-rel').textContent = relStr(total - par); $('e-stars').textContent = stars + '/' + (game.card.filter(c => c !== null).length * 3);
     $('e-best').textContent = best.total === null ? '–' : best.total; $('end-rec').hidden = !record; $('end-rec').textContent = t('newRecord');
     $('end-card').innerHTML = this.cardTable(game.card, game.stars); this.extras('end-sc', 'end-gallery');
+    if (window.Arena && Arena.portal && Arena.portal.name !== 'none') $('e-another').hidden = true; // portals forbid cross-promotion
     if (window.Arena) { const others = Arena.games.filter(g => g !== 'peri-golf'); $('e-another').href = 'https://furkiozknn.github.io/' + others[Math.floor(Math.random() * others.length)] + '/'; }
     $('b-eshare').hidden = !window.Arena;
     $('hud').hidden = true; $('ov-end').hidden = false; $('b-again').focus({ preventScroll: true }); this.hint(''); checkAch(true);
@@ -4847,6 +4856,8 @@ $('b-ach-back').addEventListener('click', () => { audio.ui(true); ui.showPanel('
 $('b-psettings').addEventListener('click', () => ui.showSettings(true));
 $('b-sclose').addEventListener('click', () => { audio.ui(true); ui.showSettings(false); });
 $('b-pause').addEventListener('click', () => { audio.init(); ui.setPaused(true); });
+// Arena accessibility panel: "pause when the tab changes" (off by default; Arena only emits it when the player enabled it)
+if (window.Arena && Arena.on) Arena.on('pause', () => { if (game.phase === 'play' && !game.paused) ui.setPaused(true); });
 $('b-resume').addEventListener('click', () => { audio.ui(); ui.setPaused(false); });
 $('b-restart').addEventListener('click', () => { ui.setPaused(false); restartHole(); });
 $('b-menu').addEventListener('click', () => { ui.setPaused(false); if (!game.daily) saveRun(game.holeIndex); game.card[game.holeIndex] = null; ui.showTitle(true); });
@@ -4869,7 +4880,7 @@ $('b-hcard').addEventListener('click', () => { ui.showCard(true); });
 $('b-cclose').addEventListener('click', () => { audio.ui(true); ui.showCard(false); });
 $('b-card').addEventListener('click', () => { audio.init(); ui.showCard(true); });
 $('b-view').addEventListener('click', () => { audio.init(); ui.toggleTop(); });
-$('b-sound').addEventListener('click', () => { audio.init(); const on = audio.musicOn || audio.sfxOn; audio.musicOn = audio.sfxOn = !on; audio.applyVolumes(); ui.soundBtn(); ui.toast(t(on ? 'sfxOff' : 'sfxOn')); });
+$('b-sound').addEventListener('click', () => { audio.init(); const on = audio.musicOn || audio.sfxOn; audio.musicOn = audio.sfxOn = !on; audio.applyVolumes(); ui.soundBtn(); ui.toast(t(on ? 'soundOff' : 'soundOn')); });
 $('b-lang').addEventListener('click', () => ui.setLang(LANG === 'tr' ? 'en' : 'tr'));
 document.querySelectorAll('#seg-lang button, #seg-lang2 button').forEach(b => b.addEventListener('click', () => ui.setLang(b.dataset.l)));
 document.querySelectorAll('#seg-q button').forEach(b => b.addEventListener('click', () => { settings.quality = b.dataset.q; saveSettings(); applyQuality(); ui.applyLang(); }));
@@ -4943,7 +4954,7 @@ function updateDebug() {
   if (!FLAG.debug) return;
   const i = renderer.info.render;
   const as = Object.keys(ASSETS.status).map(k => k[0] + ':' + ASSETS.status[k]).join(' ') || (ASSETS.pending ? 'loading' : '-');
-  dbg.innerHTML = `fps ${fps.toFixed(0)} · calls ${i.calls} · tris ${(i.triangles / 1000).toFixed(1)}k · ${gpuName.slice(0, 48)}\nassets ${as} · env ${envOn() ? 'on' : 'off'}\n` +
+  dbg.innerHTML = `fps ${fps.toFixed(0)} · calls ${i.calls} · tris ${(i.triangles / 1000).toFixed(1)}k · ${escHtml(gpuName.slice(0, 48))}\nassets ${as} · env ${envOn() ? 'on' : 'off'}\n` +
     `phase ${game.phase} · hole ${game.holeIndex + 1} · strokes ${game.strokes} · total ${totalStrokes()} · ball ${game.ball ? game.ball.x.toFixed(2) + ',' + game.ball.z.toFixed(2) + ' ' + (game.ball.rest ? 'rest' : 'moving') : '-'}` +
     (window.__errs.length ? `\n<span class="err">errors ${window.__errs.length}: ${window.__errs.slice(-3).join(' | ').replace(/</g, '&lt;')}</span>` : '\nerrors 0');
 }
