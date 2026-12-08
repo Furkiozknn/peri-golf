@@ -1,5 +1,32 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026 (oynanış turu; oyun içi sürüm etiketi v2.1 olarak kalır)
+
+Yeni (hepsi eklenti; fizik, puan, bulmaca üretimi ve mevcut kayıtlar değişmedi)
+- **Vuruş etiketi:** topu geriye çekerken topun yanında güç yüzdesi çıkar; çekiş ölü bölgedeyken (bırakınca vuruş olmaz) kırmızı "İptal" yazar. Fare, dokunmatik ve klavye güç çubuğunda çalışır.
+- **Hızlı yeniden deneme:** oynarken `R` tuşuna 2 sn içinde iki kez basmak deliği baştan başlatır (kazara basmaya karşı onaylı; `Ctrl+R` tarayıcıya kalır). Delik sonucu ekranında "Tekrar dene" düğmesi (günlük delikte yok). Uçuş kısa kesilir; biten deliği yeniden denerken o delik kartta boşaltılır (duraklatma menüsündeki "Deliği yeniden başlat" ile aynı kural), delik rekoru korunur.
+- **Par serisi:** art arda par ya da altı biten delikler delik sonucunda "Par serisi ×N" olarak yazılır ve kısa bir Web Audio melodisi çalar (ses kapalıysa çalmaz; "hareketi azalt" açıksa titreşim yok).
+- **İstatistikler:** Başarımlar penceresinde biten delik, toplam vuruş, delik başına vuruş, par altı delik, en uzun par serisi, tekrar denemeler. Yeni yerel anahtar: `arena.periGolf.stats`.
+- Yeni metinler TR ve EN. Oyun içi "Yenilikler" listesi ve sürüm etiketi değiştirilmedi.
+
+## v2.1.1 · Aralık 2026 (kararlılık düzeltmeleri; oyun içi sürüm etiketi v2.1 olarak kalır)
+
+Düzeltme
+- Kayıt koruması: `?auto` botu artık kayıt yazmaz/silmez; `?nosave` ile 12. delik bitince mevcut devam kaydı silinmiyor.
+- İlk vuruştan sonra ekranda asılı kalan "Bırak ve vur" ipucu kayboluyor ve sonraki deliklerde yeniden çıkmıyor.
+- Aktif vuruş hapı, delik rozeti ve skor kartı aktif satırı için tanımsız renk değişkeni tanımlandı (vurgu arka planı artık görünür); HUD açılış animasyonunun eksik tanımı eklendi (hareket azaltma tercihine saygılı).
+- Güç çubuğundaki "GÜÇ" yazısı artık dile göre ("POWER" İngilizce).
+- Ses düğmesi hem müziği hem efektleri değiştirdiği için bildirimi "Ses açık/kapalı" oldu.
+- Sekme arka plana geçince ses tamamen askıya alınır (rüzgâr dahil), dönünce sürer.
+- 3. deliğin tünel görevi, tüneli atlayan gizli kestirmeyle artık yıldız vermiyor.
+- Erişilebilirlik panelindeki "Sekme değişince duraklat" seçeneği oyunu gerçekten duraklatıyor.
+- `P` tuşu artık açık Ayarlar/Skor Kartı/Başarımlar pencerelerini kapatmıyor (yalnızca duraklatır; kapatmak için Esc).
+- Telefon yatayda üst çubuk düğmeleri 36 px yerine 40 px.
+- Portal (CrazyGames/Poki) sürümlerinde "Başka oyun" düğmesi gizlenir.
+- Kayıtlı tek vuruş verisi ve hata ayıklama GPU adı HTML'e kaçışlanarak yazılır; hayalet çizgi materyali delik değişince serbest bırakılır.
+
+Dokunulmayanlar: fizik, bulmaca/puan dengesi, kayıt anahtarları ve biçimi.
+
 ## v2.1 · Kasım 2026
 
 Yeni

@@ -45,6 +45,7 @@
 - **Three stars per hole:** Finish under par, find the hidden grape, and land the hole's trick shot (a hole-in-one, a bank off a wall, a long putt) guided by a ghost line showing your best shot.
 - **Autonomous bot verification:** The `?auto` bot uses the same physics as a player and finishes all 12 holes in 14 strokes (par 40) with 20 stars and 0 errors, with or without the optional CC0 assets (measured 2026-11-09). The bot takes the hidden shortcut on 8 of the 12 holes, so its score is much lower than a typical first round.
 - **Achievements and what's new (v2.1):** Nine local achievements computed from your existing save, a version tag, a "Yenilikler" (What's new) window and a link to the other games. See [CHANGELOG.md](CHANGELOG.md) (Turkish).
+- **Play feel and progress (round 2):** A label next to the ball while you pull back (power %, or "Cancel" inside the dead zone), quick retry (`R` twice, or "Retry" on the hole result), a par-streak line with a short chime on the hole result, and a lifetime stats box in the Achievements window (new local key `arena.periGolf.stats`). Not yet checked with the gate or in a browser. See [CHANGELOG.md](CHANGELOG.md).
 - **Ultra-lean web performance:** A single `index.html` running Three.js r170 delivering 60 fps at 16–22 draw calls on an Intel UHD 620 at 1280x720 on High tier (60 fps at 26 draw calls on phone Low tier).
 
 </details>
@@ -86,6 +87,7 @@
 | Zoom | wheel | `Up` / `Down` |
 | Top-down overview | eye button | `V` |
 | Scorecard | scorecard button | `C` |
+| Quick retry of the hole | "Retry" on the hole result | `R` twice within 2 s |
 | Pause menu | pause button | `P` / `Esc` |
 | Music / effects / language | settings | `M` / `X` / `L` |
 
