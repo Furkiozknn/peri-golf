@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026 (oynanış turu; oyun içi sürüm etiketi v2.1 olarak kalır)
+
+Yeni (hepsi eklenti; fizik, puan, bulmaca üretimi ve mevcut kayıtlar değişmedi)
+- **Vuruş etiketi:** topu geriye çekerken topun yanında güç yüzdesi çıkar; çekiş ölü bölgedeyken (bırakınca vuruş olmaz) kırmızı "İptal" yazar. Fare, dokunmatik ve klavye güç çubuğunda çalışır.
+- **Hızlı yeniden deneme:** oynarken `R` tuşuna 2 sn içinde iki kez basmak deliği baştan başlatır (kazara basmaya karşı onaylı; `Ctrl+R` tarayıcıya kalır). Delik sonucu ekranında "Tekrar dene" düğmesi (günlük delikte yok). Uçuş kısa kesilir; biten deliği yeniden denerken o delik kartta boşaltılır (duraklatma menüsündeki "Deliği yeniden başlat" ile aynı kural), delik rekoru korunur.
+- **Par serisi:** art arda par ya da altı biten delikler delik sonucunda "Par serisi ×N" olarak yazılır ve kısa bir Web Audio melodisi çalar (ses kapalıysa çalmaz; "hareketi azalt" açıksa titreşim yok).
+- **İstatistikler:** Başarımlar penceresinde biten delik, toplam vuruş, delik başına vuruş, par altı delik, en uzun par serisi, tekrar denemeler. Yeni yerel anahtar: `arena.periGolf.stats`.
+- Yeni metinler TR ve EN. Oyun içi "Yenilikler" listesi ve sürüm etiketi değiştirilmedi.
+
 ## v2.1.1 · Aralık 2026 (kararlılık düzeltmeleri; oyun içi sürüm etiketi v2.1 olarak kalır)
 
 Düzeltme

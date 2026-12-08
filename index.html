@@ -1161,6 +1161,16 @@ table.card .ace { color: var(--gold); font-weight: 800; }
   }
 }
 
+/* v2.2 (2026-12): aim label next to the ball (power % / cancel), lifetime stats box. No animation, so nothing to switch off for reduced motion. */
+.aim-tag { position: fixed; left: 0; top: 0; z-index: 16; transform: translateX(-50%); pointer-events: none; white-space: nowrap; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; color: var(--ink); background: var(--parchment); border: 2px solid var(--tuff-dark); box-shadow: var(--shadow-sm); }
+.aim-tag.cancel { color: var(--hazard); background: var(--hazard-bg); border-color: var(--hazard); }
+.stats-box { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--tuff-light); border: 1.5px solid var(--tuff-2); font-size: 14px; color: var(--ink-mid); text-align: left; }
+.stats-box > b { font-size: 15px; color: var(--ink); }
+.stats-box > div { display: flex; justify-content: space-between; gap: 12px; }
+.stats-box > div b { color: var(--ink); }
+#ov-hole .row.two > .btn { padding: 6px 12px; gap: 6px; }
+#ov-hole .row.two > .btn svg { flex: none; }
+
 /* v2.1 (2026-11): Yenilikler, Başarımlar, sürüm etiketi */
 #b-daily { flex-wrap: wrap; justify-content: center; row-gap: 0; }
 #daily-info { white-space: nowrap; }
@@ -2417,7 +2427,8 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <div class="power" id="power" hidden><i id="powerfill"></i><b></b></div>
   <div class="hint" id="hint" hidden></div>
-  
+  <div class="aim-tag" id="aim-tag" hidden aria-hidden="true"></div>
+
   <!-- Hole Intro Banner: Unobtrusive, elegant, and unambiguous -->
   <div class="intro" id="intro" hidden>
     <span class="intro-badge">Kapadokya Parkuru</span>
@@ -2505,6 +2516,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
       <h2 id="ach-h" data-t="ach"></h2>
       <p class="sub2" id="ach-sub"></p>
       <ul class="ach-list" id="ach-list"></ul>
+      <div class="stats-box" id="ach-stats"></div>
       <button class="btn primary w" id="b-ach-back"><svg><use href="#i-back"/></svg><span data-t="back"></span></button>
     </div>
   </div>
@@ -2527,7 +2539,8 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
       <ul class="starlist" id="hr-list"></ul>
       <div id="hr-daily" style="font-weight:700;color:var(--ink-mid)" hidden></div>
       <button class="btn primary w" id="b-next"><svg><use href="#i-play"/></svg><span id="b-next-t"></span></button>
-      <button class="btn w sky" id="b-hcard"><svg><use href="#i-card"/></svg><span data-t="scorecard"></span></button>
+      <div class="row two"><button class="btn sky" id="b-hcard"><svg><use href="#i-card"/></svg><span data-t="scorecard"></span></button>
+      <button class="btn lemon" id="b-retry"><svg><use href="#i-restart"/></svg><span data-t="retry"></span></button></div>
       <button class="btn w lemon" id="b-hshare"><span data-t="share"></span></button>
     </div>
   </div>
@@ -2610,7 +2623,9 @@ const I18N = {
     grape: 'Gizli üzüm bulundu!', locked: 'Kilitli', loading: 'Yükleniyor…', loadFail: 'Three.js yüklenemedi; internet bağlantısını kontrol et.', glFail: 'WebGL kullanılamıyor: donanım hızlandırmayı aç ya da başka bir tarayıcı dene.',
     ace: 'Hole-in-One! (Tek Vuruş)', eagle: 'Eagle!', birdie: 'Birdie!', parR: 'Par', bogey: 'Bogey', dbogey: 'Çift Bogey', over: '+{n}',
     star_under: 'Par Altı Başarı', star_grape: 'Gizli Kapadokya Üzümü', newRecord: '★ Yeni Parkur Rekoru! ★', musicOn: 'Müzik açık', musicOff: 'Müzik kapalı',
-    sfxOn: 'Efektler açık', sfxOff: 'Efektler kapalı', soundOn: 'Ses açık', soundOff: 'Ses kapalı', powerLbl: 'GÜÇ', strokesOf: '{s} vuruş · Par {p}', cardSaved: 'Kart kaydedildi', holeBest: 'Delik rekoru!',
+    sfxOn: 'Efektler açık', sfxOff: 'Efektler kapalı', soundOn: 'Ses açık', soundOff: 'Ses kapalı', powerLbl: 'GÜÇ',
+    aimCancel: 'İptal', aimPower: '%{p}', retry: 'Tekrar dene', retryConfirm: 'Deliği baştan başlatmak için R’ye tekrar bas', streakLbl: 'Par serisi ×{n}',
+    statsH: 'İstatistikler', statHoles: 'Biten delik', statStrokes: 'Toplam vuruş', statAvg: 'Delik başına vuruş', statUnder: 'Par altı delik', statStreak: 'En uzun par serisi', statRetries: 'Tekrar denemeler', strokesOf: '{s} vuruş · Par {p}', cardSaved: 'Kart kaydedildi', holeBest: 'Delik rekoru!',
     cupName: 'Delik', result: 'Sonuç', trickLbl: 'Özel Görev', ghostLbl: 'Hayalet çizgi: en iyi vuruşun',
     scFound: 'Gizli kestirme bulundu: {k}!', scUsed: 'Kestirme: {k}', scCount: 'Gizli kestirmeler: {n}/{m}', scTaken: 'kestirme',
     scKind: { ring: 'Peri Halkası', tunnel: 'Gizli Tünel', portal: 'Peri Kapısı' },
@@ -2651,7 +2666,9 @@ const I18N = {
     grape: 'Hidden grape found!', locked: 'Locked', loading: 'Loading…', loadFail: 'Three.js could not load; check your connection.', glFail: 'WebGL is unavailable: enable hardware acceleration or try another browser.',
     ace: 'Hole in One!', eagle: 'Eagle!', birdie: 'Birdie!', parR: 'Par', bogey: 'Bogey', dbogey: 'Double Bogey', over: '+{n}',
     star_under: 'Under Par Finish', star_grape: 'Hidden Cappadocia Grape', newRecord: '★ New Course Record! ★', musicOn: 'Music on', musicOff: 'Music off',
-    sfxOn: 'Effects on', sfxOff: 'Effects off', soundOn: 'Sound on', soundOff: 'Sound off', powerLbl: 'POWER', strokesOf: '{s} strokes · Par {p}', cardSaved: 'Card saved', holeBest: 'Hole record!',
+    sfxOn: 'Effects on', sfxOff: 'Effects off', soundOn: 'Sound on', soundOff: 'Sound off', powerLbl: 'POWER',
+    aimCancel: 'Cancel', aimPower: '{p}%', retry: 'Retry', retryConfirm: 'Press R again to restart the hole', streakLbl: 'Par streak ×{n}',
+    statsH: 'Stats', statHoles: 'Holes finished', statStrokes: 'Total strokes', statAvg: 'Strokes per hole', statUnder: 'Holes under par', statStreak: 'Longest par streak', statRetries: 'Retries', strokesOf: '{s} strokes · Par {p}', cardSaved: 'Card saved', holeBest: 'Hole record!',
     cupName: 'Hole', result: 'Result', trickLbl: 'Special Trick', ghostLbl: 'Ghost line: your best shot',
     scFound: 'Hidden shortcut found: {k}!', scUsed: 'Shortcut: {k}', scCount: 'Shortcuts found: {n}/{m}', scTaken: 'shortcut',
     scKind: { ring: 'Fairy Ring', tunnel: 'Hidden Tunnel', portal: 'Fairy Portal' },
@@ -2689,7 +2706,7 @@ const t = (k, vars) => {
 // ---------------------------------------------------------------------------
 // Storage: settings, run save, best card
 // ---------------------------------------------------------------------------
-const KEY = { settings: 'arena.periGolf.settings', save: 'arena.periGolf.save', best: 'arena.periGolf.best' };
+const KEY = { settings: 'arena.periGolf.settings', save: 'arena.periGolf.save', best: 'arena.periGolf.best', stats: 'arena.periGolf.stats' };
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
@@ -2710,6 +2727,10 @@ const saveSettings = () => store.set(KEY.settings, settings);
 let best = store.get(KEY.best) || { total: null, card: null, stars: null, unlocked: 1, ghost: {}, holeBest: {} };
 if (!best.ghost) best.ghost = {}; if (!best.holeBest) best.holeBest = {}; if (!best.unlocked) best.unlocked = 1;
 const saveBest = () => store.set(KEY.best, best);
+// Round 2: lifetime stats (new key, never touches the existing records); every field is coerced to a safe number on load
+const stats = { holes: 0, strokes: 0, under: 0, retries: 0, bestStreak: 0 };
+{ const st = store.get(KEY.stats); if (st && typeof st === 'object') for (const k in stats) { const v = Number(st[k]); stats[k] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; } }
+const saveStats = () => store.set(KEY.stats, stats);
 // Hidden shortcuts found ({hole index: date}) and the hole-in-one gallery ({hole index: {date, strokes, count}})
 const PG = { shortcuts: 'perigolf.shortcuts', aces: 'perigolf.aces' };
 const found = store.get(PG.shortcuts) || {}, aces = store.get(PG.aces) || {};
@@ -2830,6 +2851,7 @@ class AudioEngine {
   water() { if (!this.ok()) return; const w = this.ctx.currentTime; this.noiseBurst(w, 'lowpass', 1800, 0.6, 0.6, 0.35, 300); this.tone(w, 'sine', 300, 90, 0.3, 0.3); }
   oob() { if (!this.ok()) return; const w = this.ctx.currentTime; this.tone(w, 'sawtooth', 220, 110, 0.25, 0.35); }
   star() { if (!this.ok()) return; const w = this.ctx.currentTime; [880, 1175, 1760].forEach((f, i) => this.tone(w + i * 0.08, 'sine', f, null, 0.25, 0.4)); }
+  streak(n) { if (!this.ok()) return; const w = this.ctx.currentTime, base = 440 * Math.pow(1.0595, 2 * Math.min(6, Math.max(0, n - 2))); [1, 1.25, 1.5, 2].forEach((m, i) => this.tone(w + 0.3 + i * 0.07, 'triangle', base * m, null, 0.18, 0.3)); }   // par-streak chime: climbs a whole tone per extra hole (Web Audio only)
   grape() { if (!this.ok()) return; const w = this.ctx.currentTime; this.tone(w, 'sine', 520, 1040, 0.3, 0.12); this.tone(w + 0.1, 'sine', 1040, 1300, 0.25, 0.2); }
   burner(dist) { if (!this.ok()) return; const w = this.ctx.currentTime; const v = 0.35 / (1 + dist * 0.12); this.noiseBurst(w, 'lowpass', 900, 0.5, v, 0.7, 500); }
   pigeons(dist) { if (!this.ok()) return; const w = this.ctx.currentTime; const v = 0.5 / (1 + dist * 0.3);
@@ -3759,14 +3781,16 @@ const game = {
   startHole: 0, holeTime: 0, paused: false, hidden: false, aim: { active: false, kb: false, angle: 0, power: 0, charging: false, dir: 1 },
   top: false, introT: 0, introDur: 3.2, sunkT: 0, grapeTaken: false, strokeStart: null, strokeStartZ: 0, sandTouched: false, penalties: 0,
   maxAir: 0, pathPts: [], time: 0, wind: [0, 0], done: false, botWait: 0, hintShown: false, holeBestNew: false, autoResult: 0,
-  wheelTouched: false, lastSinkStats: null, scUsed: false, aceNew: false,
+  wheelTouched: false, lastSinkStats: null, scUsed: false, aceNew: false, streak: 0, streakPrev: 0,
 };
 window.periGolf = game;
 const totalStrokes = () => game.card.reduce((a, s) => a + (s || 0), 0);
 const playedPar = () => HOLES.reduce((a, h, i) => a + (game.card[i] !== null ? h.par : 0), 0);
 const relStr = (d) => d === 0 ? 'E' : (d > 0 ? '+' + d : '' + d);
+let retryArm = 0;
 
 function loadHole(i, keepCard) {
+  retryArm = 0;
   game.holeIndex = i; const def = HOLES[i];
   game.course = new Course(def, i);
   const th = game.course.height(def.tee[0], def.tee[1]) || 0;
@@ -3783,13 +3807,13 @@ function loadHole(i, keepCard) {
   ui.hud();
 }
 function startRun(fromHole) {
-  game.daily = null;
+  game.daily = null; game.streak = game.streakPrev = 0;
   game.card = new Array(12).fill(null); game.stars = new Array(12).fill(null); game.startHole = fromHole; game.done = false;
   loadHole(fromHole);
   ui.showTitle(false);
 }
 function continueRun(save) {
-  game.daily = null;
+  game.daily = null; game.streak = game.streakPrev = 0;
   game.card = save.card; game.stars = save.stars; game.startHole = save.startHole || 0; game.done = false;
   loadHole(save.hole); ui.showTitle(false);
 }
@@ -3865,6 +3889,10 @@ function holeSunk() {
   game.card[i] = game.strokes;
   const stars = [game.strokes < def.par, game.grapeTaken, trickDone(def, st)];
   game.stars[i] = stars;
+  // round 2: lifetime stats + par streak (campaign only; the daily hole is its own thing). Records below are untouched.
+  stats.holes++; stats.strokes += game.strokes; if (game.strokes < def.par) stats.under++;
+  if (!game.daily) { game.streakPrev = game.streak; game.streak = game.strokes <= def.par ? game.streak + 1 : 0; if (game.streak > stats.bestStreak) stats.bestStreak = game.streak; }
+  saveStats();
   game.pathPts.push([b.x, b.y, b.z]);
   if (game.strokes === 1) arenaAward('ace', 'awAce');
   if (game.daily) { // the daily hole keeps the campaign untouched (records, ghost line, unlocks, run save)
@@ -3981,7 +4009,25 @@ function nextHole() {
   ui.hideHoleResult();
   if (game.holeIndex >= 11) finishCourse(); else loadHole(game.holeIndex + 1);
 }
-function restartHole() { const i = game.holeIndex; game.card[i] = null; game.stars[i] = null; loadHole(i); }
+function restartHole() {
+  const i = game.holeIndex;
+  if (!game.daily && game.card[i] !== null && game.card[i] !== undefined) game.streak = game.streakPrev;
+  game.penaltyT = 0; game.card[i] = null; game.stars[i] = null; loadHole(i);
+}
+// round 2: quick retry (R twice while playing, or "Retry" on the hole result). Same as the pause-menu restart, but the
+// flyover is the short cut and a finished hole gives its par-streak step back so it cannot be counted twice.
+function quickRetry() {
+  if (FLAG.auto) return;
+  if (ptr.id !== null) { try { canvas.releasePointerCapture(ptr.id); } catch (e) { /* already released */ } ptr.id = null; ptr.mode = null; }
+  restartHole(); game.introDur = Math.min(game.introDur, INTRO_CALM);
+  stats.retries++; saveStats();
+}
+function retryKey() {
+  if (game.phase !== 'play' || game.paused || FLAG.auto || game.strokes < 1) return;
+  const now = performance.now();
+  if (retryArm && now - retryArm < 2000) { retryArm = 0; ui.toast(t('retry')); quickRetry(); return; }
+  retryArm = now; ui.toast(t('retryConfirm'));
+}
 // fast-forward without rendering (used by ?sim=N and window.periGolfSim)
 function simulate(seconds) {
   const step = 1 / 60; let n = Math.round(seconds / step);
@@ -4642,6 +4688,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'm' || k === 'M') { ui.toggleMusic(); return; }
   if (k === 'x' || k === 'X') { ui.toggleSfx(); return; }
   if (k === 'l' || k === 'L') { ui.setLang(LANG === 'tr' ? 'en' : 'tr'); return; }
+  if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) retryKey(); return; }   // quick retry: press twice (keeps Ctrl+R = reload for the browser)
   if (k === 'v' || k === 'V') { if (game.phase === 'play') ui.toggleTop(); return; }
   if (k === 'c' || k === 'C') { if (game.phase === 'play' && !game.paused) ui.showCard(true); return; }
   if (game.phase === 'intro' && (k === ' ' || k === 'Enter')) { game.introT = game.introDur; e.preventDefault(); return; }
@@ -4772,6 +4819,8 @@ const ui = {
       else {
         const L = achList(), items = t('achItems'), n = L.filter(a => a[1] >= a[2]).length;
         $('ach-sub').textContent = t('achSub', { n, m: L.length });
+        const sRows = [['statHoles', stats.holes], ['statStrokes', stats.strokes], ['statAvg', stats.holes ? (stats.strokes / stats.holes).toFixed(1) : '–'], ['statUnder', stats.under], ['statStreak', stats.bestStreak], ['statRetries', stats.retries]];
+        $('ach-stats').innerHTML = `<b>${t('statsH')}</b>` + sRows.map(([k, v]) => `<div><span>${t(k)}</span><b>${escHtml(v)}</b></div>`).join('');
         $('ach-list').innerHTML = L.map(([k, c, m]) => `<li class="${c >= m ? 'on' : ''}"><span class="ach-mark" aria-hidden="true">${c >= m ? '✓' : ''}</span><span class="ach-txt"><b>${items[k][0]}</b>${items[k][1]}${m > 1 ? `<small>${c}/${m}</small>` : ''}</span></li>`).join('');
       }
       $(id).hidden = false; $(id === 'ov-news' ? 'b-news-back' : 'b-ach-back').focus({ preventScroll: true });
@@ -4823,7 +4872,8 @@ const ui = {
     const i = game.holeIndex, def = HOLES[i], s = game.strokes, rr = resultText(s, def.par), st = game.stars[i];
     $('hr-title').textContent = t(rr.k, { n: rr.n });
     $('hr-title').className = rr.cls;
-    $('hr-sub').textContent = t(s === 1 ? 'strokeOf' : 'strokesOf', { s, p: def.par }) + (game.holeBestNew ? ' · ' + t('holeBest') : '') + (game.scUsed ? ' · ✦ ' + t('scTaken') : '') + (game.aceNew ? ' · ' + t('aceNew') : '');
+    $('hr-sub').textContent = t(s === 1 ? 'strokeOf' : 'strokesOf', { s, p: def.par }) + (game.holeBestNew ? ' · ' + t('holeBest') : '') + (game.scUsed ? ' · ✦ ' + t('scTaken') : '') + (game.aceNew ? ' · ' + t('aceNew') : '') + (!game.daily && game.streak >= 2 ? ' · ' + t('streakLbl', { n: game.streak }) : '');
+    $('b-retry').hidden = !!game.daily;
     $('hr-stars').innerHTML = st.map(starSvg).join('');
     const names = [t('star_under'), t('star_grape'), trickText(def)];
     $('hr-list').innerHTML = names.map((n, k) => `<li class="${st[k] ? 'on' : ''}">${starSvg(st[k])}<span class="star-name">${n}</span><span class="star-badge">${st[k] ? '✓' : '–'}</span></li>`).join('');
@@ -4833,9 +4883,11 @@ const ui = {
     $('b-hshare').hidden = !window.Arena;
     $('ov-hole').hidden = false; $('b-next').focus({ preventScroll: true });
     if (st.filter(Boolean).length) audio.star();
+    if (!game.daily && game.streak >= 2 && !this.streakShown) { audio.streak(game.streak); try { if (!FLAG.auto && !calm()) navigator.vibrate && navigator.vibrate([15, 40, 15]); } catch (e) { /* no haptics */ } }
+    this.streakShown = true;
     checkAch(true);
   },
-  hideHoleResult() { $('ov-hole').hidden = true; },
+  hideHoleResult() { $('ov-hole').hidden = true; this.streakShown = false; },
   showEnd(total, stars, record) {
     const par = playedPar(); $('e-total').textContent = total; $('e-rel').textContent = relStr(total - par); $('e-stars').textContent = stars + '/' + (game.card.filter(c => c !== null).length * 3);
     $('e-best').textContent = best.total === null ? '–' : best.total; $('end-rec').hidden = !record; $('end-rec').textContent = t('newRecord');
@@ -4877,6 +4929,7 @@ $('b-daily').addEventListener('click', () => { audio.init(); audio.ui(); startDa
 $('b-hshare').addEventListener('click', () => shareResult(false));
 $('b-eshare').addEventListener('click', () => shareResult(true));
 $('b-hcard').addEventListener('click', () => { ui.showCard(true); });
+$('b-retry').addEventListener('click', () => { if (game.phase !== 'result' || game.daily || nextBusy) return; audio.init(); audio.ui(); ui.hideHoleResult(); quickRetry(); canvas.focus({ preventScroll: true }); });
 $('b-cclose').addEventListener('click', () => { audio.ui(true); ui.showCard(false); });
 $('b-card').addEventListener('click', () => { audio.init(); ui.showCard(true); });
 $('b-view').addEventListener('click', () => { audio.init(); ui.toggleTop(); });
@@ -4925,6 +4978,17 @@ view.sync = function (dt = 0) {
     pl[0] = b.x; pl[1] = b.y; pl[2] = b.z; pl[3] = b.x - Math.sin(game.aim.angle) * L; pl[4] = b.y; pl[5] = b.z + Math.cos(game.aim.angle) * L; pullGeo.attributes.position.needsUpdate = true; pullLine.visible = true;
     ui.power(game.aim.power, true);
   } else { previewLine.visible = false; hitRing.visible = false; pullLine.visible = false; ui.power(0, game.aim.kb && canAim()); }
+  { // round 2: label next to the ball while pulling back: power %, or "Cancel" while the pull is inside the dead zone (releasing there does not shoot)
+    const tag = $('aim-tag'), pull = aiming && ptr.mode === 'aim', show = aiming && (pull || game.aim.power > 0.04);
+    const bs = show ? ballScreen() : null;
+    if (bs && bs.ok) {
+      const cancel = pull && game.aim.power <= 0.04, txt = cancel ? t('aimCancel') : t('aimPower', { p: Math.round(game.aim.power * 100) });
+      if (tag.textContent !== txt) tag.textContent = txt;
+      tag.classList.toggle('cancel', cancel);
+      tag.style.left = clamp(bs.x, 40, innerWidth - 40) + 'px'; tag.style.top = clamp(bs.y - 52, 68, innerHeight - 80) + 'px';
+      tag.hidden = false;
+    } else if (!tag.hidden) tag.hidden = true;
+  }
   if (game.phase === 'play' && !game.hintShown && !FLAG.auto && b.rest) ui.hint(aiming ? t('hintRelease') : t('hintAim'));
   // obstacles
   for (const { o, m } of obstacleMeshes) {
