@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026 (cilalama turu; oyun içi sürüm etiketi v2.1 olarak kalır)
+
+Yeni (eklenti; fizik, puan, bulmaca üretimi ve kayıt biçimi değişmedi)
+- **Delik rekoru göstergesi:** üst çubukta Par'ın yanında bu delikteki en iyi vuruş sayın ("· Rekor 2"). Deliği daha önce hiç bitirmediysen ve günlük delikte gizlidir; yalnızca mevcut `best.holeBest` kaydını okur.
+- **Üç yeni başarım (toplam 12):** Kusursuz saha (12 deliğin hepsinde en iyi sonuç par ya da altı), Peri ustası (36 yıldızın hepsi), Seri ustası (art arda 5 delikte par ya da altı). Mevcut verilerden hesaplanır; eski kayıtta zaten sağlananlar bildirim yağmuru olmadan sessizce sayılır (`arena.periGolf.ach` listesine `_m3` işareti eklenir).
+- Yeni metinler TR ve EN. Oyun içi "Yenilikler" listesi ve sürüm etiketi değiştirilmedi.
+
 ## v2.2 · Aralık 2026 (oynanış turu; oyun içi sürüm etiketi v2.1 olarak kalır)
 
 Yeni (hepsi eklenti; fizik, puan, bulmaca üretimi ve mevcut kayıtlar değişmedi)
